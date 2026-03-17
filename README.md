@@ -26,32 +26,4 @@ If an assigned app is closed, pressing its shortcut will re-open the selector so
 ```
 SwitchApp/
 ├── SwitchApp.csproj              # .NET 8 WPF project
-├── App.xaml / App.xaml.cs        # Application entry point & theme resources
-├── MainWindow.xaml               # UI: slot bar, filter, app list, assign button
-├── MainWindow.xaml.cs            # Core logic: slot management, hotkey handling
-└── Services/
-    ├── HotkeyService.cs          # Global hotkey registration (Win32 RegisterHotKey)
-    └── WindowService.cs          # Process enumeration & window focus (Win32 SetForegroundWindow)
-```
-
-## Requirements
-
-- Windows 10 or later
-- [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0)
-
-## Build & Run
-
-```bash
-dotnet build SwitchApp/SwitchApp.csproj
-dotnet run --project SwitchApp
-```
-
-## Technical details
-
-- **Global hotkeys** are registered via the Win32 `RegisterHotKey` / `UnregisterHotKey` APIs. A `WndProc` hook (`HwndSource.AddHook`) listens for `WM_HOTKEY` messages.
-- **Window focus** uses `SetForegroundWindow` combined with `AttachThreadInput` to bypass the foreground-lock restriction that Windows enforces on background processes.
-- **Process enumeration** filters `Process.GetProcesses()` to entries with a non-zero `MainWindowHandle` and a window title, excluding SwitchApp itself.
-
-## License
-
-MIT
+├── App.xaml / App.xaml.cs   MV

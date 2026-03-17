@@ -1,8 +1,16 @@
+using System.IO;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Interop;
 using System.Windows.Media;
 using SwitchApp.Services;
+using Drawing = System.Drawing;
+using Forms = System.Windows.Forms;
+using Application = System.Windows.Application;
+using Button = System.Windows.Controls.Button;
+using Color = System.Windows.Media.Color;
+using ColorConverter = System.Windows.Media.ColorConverter;
+using MessageBox = System.Windows.MessageBox;
 
 namespace SwitchApp;
 
@@ -18,11 +26,15 @@ public partial class MainWindow : Window
     private Button[] _slotButtons = [];
     private TextBlock[] _slotLabels = [];
 
+    private Forms.NotifyIcon? _trayIcon;
+
     public MainWindow()
     {
         InitializeComponent();
         Loaded += MainWindow_Loaded;
         Closing += MainWindow_Closing;
+        StateChanged += MainWindow_StateChanged;
+        InitializeTrayIcon();
     }
 
     private void MainWindow_Loaded(object sender, RoutedEventArgs e)
@@ -47,6 +59,52 @@ public partial class MainWindow : Window
     private void MainWindow_Closing(object? sender, System.ComponentModel.CancelEventArgs e)
     {
         _hotkeyService.Dispose();
+        _trayIcon?.Dispose();
+        _trayIcon = null;
+    }
+
+    private void InitializeTrayIcon()
+    {
+        string icoPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "switchapp.ico");
+        Drawing.Icon icon = File.Exists(icoPath)
+            ? new Drawing.Icon(icoPath)
+            : Drawing.SystemIcons.Application;
+
+        _trayIcon = new Forms.NotifyIcon
+        {
+            Icon = icon,
+            Text = "SwitchApp",
+            Visible = true
+        };
+
+        _trayIcon.DoubleClick += (_, _) => RestoreFromTray();
+
+        var menu = new Forms.ContextMenuStrip();
+        menu.Items.Add("Open SwitchApp", null, (_, _) => RestoreFromTray());
+        menu.Items.Add(new Forms.ToolStripSeparator());
+        menu.Items.Add("Exit", null, (_, _) =>
+        {
+            _trayIcon.Visible = false;
+            Application.Current.Shutdown();
+        });
+        _trayIcon.ContextMenuStrip = menu;
+    }
+
+    private void MainWindow_StateChanged(object? sender, EventArgs e)
+    {
+        if (WindowState == WindowState.Minimized)
+        {
+            Hide();
+            ShowInTaskbar = false;
+        }
+    }
+
+    private void RestoreFromTray()
+    {
+        Show();
+        ShowInTaskbar = true;
+        WindowState = WindowState.Normal;
+        Activate();
     }
 
     private void OnHotkeyPressed(int slotIndex)
@@ -92,9 +150,7 @@ public partial class MainWindow : Window
     private void ShowSelector()
     {
         RefreshAppList();
-        Show();
-        WindowState = WindowState.Normal;
-        Activate();
+        RestoreFromTray();
     }
 
     private void RefreshAppList()
