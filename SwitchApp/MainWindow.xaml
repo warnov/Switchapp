@@ -1,0 +1,255 @@
+<Window x:Class="SwitchApp.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="SwitchApp"
+        Height="620" Width="520"
+        MinHeight="500" MinWidth="460"
+        WindowStartupLocation="CenterScreen"
+        Background="{StaticResource BackgroundBrush}"
+        ResizeMode="CanResizeWithGrip">
+
+    <Window.Resources>
+        <Style x:Key="FilterBox" TargetType="TextBox">
+            <Setter Property="Background" Value="{StaticResource SurfaceBrush}"/>
+            <Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
+            <Setter Property="BorderBrush" Value="#555"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="8,6"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="CaretBrush" Value="White"/>
+        </Style>
+
+        <Style x:Key="AppListBox" TargetType="ListBox">
+            <Setter Property="Background" Value="{StaticResource SurfaceBrush}"/>
+            <Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
+            <Setter Property="BorderBrush" Value="#555"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="2"/>
+        </Style>
+
+        <Style x:Key="SelectButton" TargetType="Button">
+            <Setter Property="Background" Value="{StaticResource PrimaryBrush}"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Padding" Value="16,10"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}"
+                                CornerRadius="4"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="#1A8AD4"/>
+                </Trigger>
+                <Trigger Property="IsEnabled" Value="False">
+                    <Setter Property="Background" Value="#555"/>
+                    <Setter Property="Foreground" Value="#888"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="RefreshButton" TargetType="Button">
+            <Setter Property="Background" Value="{StaticResource SurfaceBrush}"/>
+            <Setter Property="Foreground" Value="{StaticResource SecondaryTextBrush}"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Padding" Value="10,6"/>
+            <Setter Property="BorderBrush" Value="#555"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="4"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="{StaticResource HoverBrush}"/>
+                    <Setter Property="Foreground" Value="White"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <!-- Slot button base style -->
+        <Style x:Key="SlotButton" TargetType="Button">
+            <Setter Property="Background" Value="{StaticResource SurfaceBrush}"/>
+            <Setter Property="Foreground" Value="{StaticResource SecondaryTextBrush}"/>
+            <Setter Property="FontSize" Value="11"/>
+            <Setter Property="Padding" Value="6,8"/>
+            <Setter Property="BorderBrush" Value="#555"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="HorizontalContentAlignment" Value="Center"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="SlotBorder"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="6"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="SlotBorder" Property="Background" Value="{StaticResource HoverBrush}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+
+    <Grid Margin="16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- Header -->
+        <TextBlock Grid.Row="0" Text="SwitchApp" FontSize="22" FontWeight="Bold"
+                   Foreground="{StaticResource TextBrush}" Margin="0,0,0,2"/>
+
+        <TextBlock Grid.Row="1" TextWrapping="Wrap" Margin="0,0,0,10"
+                   Foreground="{StaticResource SecondaryTextBrush}" FontSize="12">
+            Click a slot, then pick an app from the list to assign it. Each slot has its own global shortcut.
+        </TextBlock>
+
+        <!-- 5 Slot buttons -->
+        <UniformGrid Grid.Row="2" Columns="5" Margin="0,0,0,12">
+            <Button x:Name="Slot0" Style="{StaticResource SlotButton}" Margin="0,0,4,0" Click="Slot_Click" Tag="0">
+                <StackPanel>
+                    <TextBlock Text="Slot 1" FontWeight="Bold" HorizontalAlignment="Center" Foreground="{StaticResource TextBrush}"/>
+                    <TextBlock Text="Ctrl+Alt+Shift+S" HorizontalAlignment="Center" FontSize="9" Foreground="{StaticResource SecondaryTextBrush}"/>
+                    <TextBlock x:Name="Slot0Label" Text="(empty)" HorizontalAlignment="Center" FontSize="10"
+                               Foreground="{StaticResource SecondaryTextBrush}" Margin="0,4,0,0" TextTrimming="CharacterEllipsis"/>
+                </StackPanel>
+            </Button>
+            <Button x:Name="Slot1" Style="{StaticResource SlotButton}" Margin="2,0,2,0" Click="Slot_Click" Tag="1">
+                <StackPanel>
+                    <TextBlock Text="Slot 2" FontWeight="Bold" HorizontalAlignment="Center" Foreground="{StaticResource TextBrush}"/>
+                    <TextBlock Text="Ctrl+Alt+Shift+T" HorizontalAlignment="Center" FontSize="9" Foreground="{StaticResource SecondaryTextBrush}"/>
+                    <TextBlock x:Name="Slot1Label" Text="(empty)" HorizontalAlignment="Center" FontSize="10"
+                               Foreground="{StaticResource SecondaryTextBrush}" Margin="0,4,0,0" TextTrimming="CharacterEllipsis"/>
+                </StackPanel>
+            </Button>
+            <Button x:Name="Slot2" Style="{StaticResource SlotButton}" Margin="2,0,2,0" Click="Slot_Click" Tag="2">
+                <StackPanel>
+                    <TextBlock Text="Slot 3" FontWeight="Bold" HorizontalAlignment="Center" Foreground="{StaticResource TextBrush}"/>
+                    <TextBlock Text="Ctrl+Alt+Shift+U" HorizontalAlignment="Center" FontSize="9" Foreground="{StaticResource SecondaryTextBrush}"/>
+                    <TextBlock x:Name="Slot2Label" Text="(empty)" HorizontalAlignment="Center" FontSize="10"
+                               Foreground="{StaticResource SecondaryTextBrush}" Margin="0,4,0,0" TextTrimming="CharacterEllipsis"/>
+                </StackPanel>
+            </Button>
+            <Button x:Name="Slot3" Style="{StaticResource SlotButton}" Margin="2,0,2,0" Click="Slot_Click" Tag="3">
+                <StackPanel>
+                    <TextBlock Text="Slot 4" FontWeight="Bold" HorizontalAlignment="Center" Foreground="{StaticResource TextBrush}"/>
+                    <TextBlock Text="Ctrl+Alt+Shift+V" HorizontalAlignment="Center" FontSize="9" Foreground="{StaticResource SecondaryTextBrush}"/>
+                    <TextBlock x:Name="Slot3Label" Text="(empty)" HorizontalAlignment="Center" FontSize="10"
+                               Foreground="{StaticResource SecondaryTextBrush}" Margin="0,4,0,0" TextTrimming="CharacterEllipsis"/>
+                </StackPanel>
+            </Button>
+            <Button x:Name="Slot4" Style="{StaticResource SlotButton}" Margin="4,0,0,0" Click="Slot_Click" Tag="4">
+                <StackPanel>
+                    <TextBlock Text="Slot 5" FontWeight="Bold" HorizontalAlignment="Center" Foreground="{StaticResource TextBrush}"/>
+                    <TextBlock Text="Ctrl+Alt+Shift+W" HorizontalAlignment="Center" FontSize="9" Foreground="{StaticResource SecondaryTextBrush}"/>
+                    <TextBlock x:Name="Slot4Label" Text="(empty)" HorizontalAlignment="Center" FontSize="10"
+                               Foreground="{StaticResource SecondaryTextBrush}" Margin="0,4,0,0" TextTrimming="CharacterEllipsis"/>
+                </StackPanel>
+            </Button>
+        </UniformGrid>
+
+        <!-- Active slot indicator -->
+        <TextBlock x:Name="ActiveSlotText" Grid.Row="3" Margin="0,0,0,6"
+                   Foreground="{StaticResource PrimaryBrush}" FontSize="12" FontWeight="SemiBold"
+                   Text="Click a slot above to assign an app."/>
+
+        <!-- Filter + Refresh -->
+        <Grid Grid.Row="4" Margin="0,0,0,8">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <TextBox x:Name="FilterTextBox" Style="{StaticResource FilterBox}"
+                     TextChanged="FilterTextBox_TextChanged"/>
+            <Button Grid.Column="1" Content="⟳ Refresh" Margin="8,0,0,0"
+                    Style="{StaticResource RefreshButton}" Click="RefreshButton_Click"/>
+        </Grid>
+
+        <!-- App list -->
+        <ListBox x:Name="AppListBox" Grid.Row="5" Style="{StaticResource AppListBox}"
+                 SelectionChanged="AppListBox_SelectionChanged"
+                 MouseDoubleClick="AppListBox_MouseDoubleClick">
+            <ListBox.ItemContainerStyle>
+                <Style TargetType="ListBoxItem">
+                    <Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
+                    <Setter Property="Padding" Value="8,6"/>
+                    <Setter Property="FontSize" Value="13"/>
+                    <Setter Property="Template">
+                        <Setter.Value>
+                            <ControlTemplate TargetType="ListBoxItem">
+                                <Border x:Name="Bd" Padding="{TemplateBinding Padding}"
+                                        Background="Transparent" CornerRadius="3">
+                                    <ContentPresenter/>
+                                </Border>
+                                <ControlTemplate.Triggers>
+                                    <Trigger Property="IsMouseOver" Value="True">
+                                        <Setter TargetName="Bd" Property="Background" Value="{StaticResource HoverBrush}"/>
+                                    </Trigger>
+                                    <Trigger Property="IsSelected" Value="True">
+                                        <Setter TargetName="Bd" Property="Background" Value="{StaticResource PrimaryBrush}"/>
+                                    </Trigger>
+                                </ControlTemplate.Triggers>
+                            </ControlTemplate>
+                        </Setter.Value>
+                    </Setter>
+                </Style>
+            </ListBox.ItemContainerStyle>
+            <ListBox.ItemTemplate>
+                <DataTemplate>
+                    <StackPanel>
+                        <TextBlock Text="{Binding WindowTitle}" FontWeight="SemiBold"
+                                   TextTrimming="CharacterEllipsis"/>
+                        <TextBlock Text="{Binding ProcessName}" FontSize="11"
+                                   Foreground="{StaticResource SecondaryTextBrush}"
+                                   TextTrimming="CharacterEllipsis"/>
+                    </StackPanel>
+                </DataTemplate>
+            </ListBox.ItemTemplate>
+        </ListBox>
+
+        <!-- Assign button -->
+        <Button x:Name="SelectButton" Grid.Row="6" Content="Assign to Slot"
+                Style="{StaticResource SelectButton}" IsEnabled="False"
+                Margin="0,12,0,0" Click="SelectButton_Click"/>
+
+        <!-- Status bar -->
+        <TextBlock x:Name="StatusText" Grid.Row="7" Margin="0,10,0,0"
+                   Foreground="{StaticResource SecondaryTextBrush}" FontSize="11"
+                   TextWrapping="Wrap" Text="No slots assigned yet."/>
+    </Grid>
+</Window>
